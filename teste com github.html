@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sistema Gerenciamento Clientes e Viagens</title>
+<style>
+  body {
+    background-color: #0c7cd5;
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .container {
+    max-width: 900px;
+    width: 100%;
+    background: white;
+    border-radius: 8px;
+    padding: 30px 40px;
+    box-sizing: border-box;
+    margin: 30px auto;
+    color: #333;
+  }
+  #loginDiv {
+    max-width: 360px;
+  }
+  .login-container {
+    background: white;
+    border-radius: 15px;
+    padding: 40px 45px 60px 45px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  input, button {
+    font-size: 1rem;
+    border-radius: 6px;
+  }
+  input[type="text"], input[type="password"], input[type="date"],
+  input[type="email"], input[type="tel"], input[type="number"] {
+    width: 100%;
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border: 1.8px solid #90caf9;
+    box-sizing: border-box;
+  }
+  input:focus {
+    border-color: #0c7cd5;
+    outline: none;
+  }
+  button {
+    padding: 12px 20px;
+    margin-top: 5px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .login-btn {
+    background-color: #0c7cd5;
+    color: white;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  .login-btn:hover {
+    background-color: #095a9a;
+  }
+  #menuDiv header {
+    text-align: center;
+    margin-top: 0px;
+    margin-bottom: 15px;
+  }
+  #menuDiv header img {
+    max-width: 250px;
+    margin-bottom: 5px;
+  }
+  #menuDiv nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 30px;
+    justify-content: center;
+  }
+  #menuDiv nav button {
+    background: #1976d2;
+    color: white;
+    border-radius: 8px;
+    padding: 10px;
+    border: none;
+    flex: 1 1 120px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #menuDiv nav button.logout {
+    background: #c62828;
+  }
+  #menuDiv nav button:hover {
+    filter: brightness(0.9);
+  }
+  table {
+    width: auto;
+    margin-left: auto;
+    margin-right: auto;
+    border-collapse: collapse;
+    border: 1px solid #90caf9;
+  }
+  th, td {
+    border: 1px solid #90caf9;
+    padding: 12px 10px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #1976d2;
+    color: white;
+  }
+  tr:nth-child(even) {
+    background: #eff5fc;
+  }
+  td.nomeCliente, td.dataNascimento {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+  }
+  td.acaoBotoes {
+    padding: 0;
+  }
+  td.acaoBotoes > div {
+    display: flex;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+  button.apagar,
+  button.editar {
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    font-weight: 700;
+    display: inline-block;
+  }
+  button.apagar {
+    background: #c62828;
+    color: white;
+  }
+  button.apagar:hover {
+    background: #8e0000;
+  }
+  button.editar {
+    background: #1976d2;
+    color: white;
+  }
+  button.editar:hover {
+    background: #0d47a1;
+  }
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+  }
+  .buttons button {
+    width: calc(50% - 10px);
+  }
+  #registroViagensDiv div {
+    margin-bottom: 12px;
+  }
+  #registroViagensDiv label {
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: block;
+  }
+  #registroViagensDiv input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.8px solid #90caf9;
+    border-radius: 6px;
+    box-sizing: border-box;
+  }
+  #reforcoPagamentoDiv div {
+    margin-bottom: 12px;
+  }
+  #reforcoPagamentoDiv label {
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: block;
+  }
+  #reforcoPagamentoDiv input, #reforcoPagamentoDiv select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.8px solid #90caf9;
+    border-radius: 6px;
+    box-sizing: border-box;
+  }
+  #verClientesDiv table td {
+      font-size: 0.85rem;
+  }
+  .fichaViagem {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background-color: #f9f9f9;
+  }
+  .fichaViagem h4 {
+    margin-top: 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="loginDiv" role="main" aria-label="Tela de Login" class="container" style="max-width: 360px;">
+  <div id="loginForm" class="login-container">
+    <div class="user-icon" aria-hidden="true">👤</div>
+    <p>Insira os dados de acesso!</p>
+    <input type="text" id="loginUsuario" placeholder="Login" aria-label="Login" />
+    <input type="password" id="loginSenha" placeholder="Password" aria-label="Senha" />
+    <button class="login-btn" onclick="login()" aria-label="Botão iniciar sessão">Iniciar Sessão</button>
+    <button id="btnCriarConta" onclick="showRegisterForm()">Criar Conta</button>
+    <div class="logo-footer">
+      <img src="https://cdn.discordapp.com/attachments/1293648445919199232/1410760199739805776/image-removebg-preview_7.png?ex=68b2d912&is=68b18792&hm=00d289eeb3eb3abb7686d32918828b1df5632574527880d20fbfee22c7a667ba&" alt="Logo VBSS" style="max-width:160px;" />
+    </div>
+  </div>
+  <div id="registerForm" class="login-container" style="display: none; margin-top: 20px;">
+    <h3>Criar Conta</h3>
+    <input type="text" id="registerUsuario" placeholder="Login" aria-label="Login" />
+    <input type="password" id="registerSenha" placeholder="Password" aria-label="Password" />
+    <button class="login-btn" onclick="criarConta()">Registar</button>
+    <button onclick="hideRegisterForm()">Cancelar</button>
+  </div>
+</div>
+<div id="menuDiv" role="main" aria-label="Menu principal" class="container" style="display:none;">
+  <header>
+    <img src="https://cdn.discordapp.com/attachments/1293648445919199232/1410760199739805776/image-removebg-preview_7.png?ex=68b2d912&is=68b18792&hm=00d289eeb3eb3abb7686d32918828b1df5632574527880d20fbfee22c7a667ba&" alt="Logo da Agência" />
+  </header>
+  <nav>
+    <button onclick="showModule('registroClientesDiv')">Registro de Clientes</button>
+    <button onclick="showModule('verClientesDiv')">Ver Clientes</button>
+    <button onclick="showModule('registroViagensDiv')">Registro de Viagens</button>
+    <button onclick="showModule('verViagensDiv')">Ver Viagens</button>
+    <button onclick="showModule('reforcoPagamentoDiv')">Reforço de Pagamento</button>
+    <button class="logout" onclick="logout()">Logout</button>
+  </nav>
+  <section>
+    <h2>Procurar Cliente</h2>
+    <input type="text" id="buscarClienteNome" placeholder="Digite o nome do cliente" />
+    <button class="buscar" onclick="procurarCliente()">Buscar</button>
+  </section>
+  <div id="resultadoBusca" aria-live="polite"></div>
+  <hr />
+  <section>
+    <h2>Procurar Viagem</h2>
+    <input type="text" id="buscarViagemNome" placeholder="Digite o nome do cliente ou o nº da viagem" />
+    <button class="buscar" onclick="procurarViagem()">Buscar</button>
+  </section>
+  <div id="resultadoBuscaViagens" aria-live="polite"></div>
+</div>
+
+<div id="registroClientesDiv" role="main" aria-label="Registro de Clientes" class="container" style="display:none;">
+  <h2>Registro de Clientes</h2>
+  <input type="number" id="numeroCliente" disabled placeholder="Número do Cliente" />
+  <input type="text" id="nome" placeholder="Nome completo" />
+  <input type="date" id="dataNascimento" />
+  <input type="tel" id="telefone" placeholder="Telefone" />
+  <input type="email" id="email" placeholder="Email" />
+  <input type="text" id="nif" placeholder="NIF" />
+  <input type="text" id="morada" placeholder="Morada" />
+  <input type="text" id="codigoPostal" placeholder="Código Postal" />
+  <input type="text" id="localidade" placeholder="Localidade" />
+  <input type="text" id="numeroCC" placeholder="Número Cartão de Cidadão" />
+  <input type="text" id="numeroPassaporte" placeholder="Número Passaporte" />
+  <input type="text" id="nacionalidade" placeholder="Nacionalidade" />
+  <div class="buttons">
+    <button id="btnAdicionarCliente" onclick="salvarCliente()">Adicionar Cliente</button>
+    <button id="btnCancelarCliente" onclick="cancelarEdicao()">Cancelar</button>
+  </div>
+</div>
+
+<div id="verClientesDiv" role="main" aria-label="Lista de Clientes" class="container" style="display:none;">
+  <h2>Clientes Cadastrados</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Nº Cliente</th><th>Nome</th><th>Data Nasc.</th><th>Telefone</th><th>Email</th><th>NIF</th><th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaClientesBody"></tbody>
+  </table>
+  <button onclick="voltarMenu()">Voltar ao Menu</button>
+</div>
+
+<div id="registroViagensDiv" role="main" aria-label="Registro de Viagens" class="container" style="display:none;">
+  <h2>Registro de Viagens</h2>
+  <div>
+    <label for="numeroViagem">Número da Viagem</label><br />
+    <input type="number" id="numeroViagem" disabled placeholder="Número da Viagem" />
+  </div>
+  <div>
+    <label for="nomeCliente">Nome Cliente</label><br />
+    <input type="text" id="nomeCliente" placeholder="Nome Cliente" />
+  </div>
+  <div>
+    <label for="emailCliente">Email Cliente</label><br />
+    <input type="email" id="emailCliente" placeholder="Email Cliente" />
+  </div>
+  <div>
+    <label for="dataPartida">Data da Partida</label><br />
+    <input type="date" id="dataPartida" />
+  </div>
+  <div>
+    <label for="dataRegresso">Data de Regresso</label><br />
+    <input type="date" id="dataRegresso" />
+  </div>
+  <div>
+    <label for="operador">Operador</label><br />
+    <input type="text" id="operador" placeholder="Operador" />
+  </div>
+  <div>
+    <label for="localizador">Localizador</label><br />
+    <input type="text" id="localizador" placeholder="Localizador" />
+  </div>
+  <div>
+    <label for="pvpNet">PVP Net</label><br />
+    <input type="number" id="pvpNet" placeholder="PVP Net" step="0.01" min="0" />
+  </div>
+  <div>
+    <label for="pvpSugerido">PVP Sugerido</label><br />
+    <input type="number" id="pvpSugerido" placeholder="PVP Sugerido" step="0.01" min="0" />
+  </div>
+  <div>
+    <label for="pvpFinal">PVP Final</br />
+    <input type="number" id="pvpFinal" placeholder="PVP Final" step="0.01" min="0" />
+  </div>
+  <div>
+    <label for="valorComissao">Valor Comissão</label><br />
+    <input type="number" id="valorComissao" placeholder="Valor Comissão" step="0.01" min="0" readonly />
+  </div>
+  <div>
+    <label for="valorEntrada">Valor de Entrada</label><br />
+    <input type="number" id="valorEntrada" placeholder="Valor de Entrada" step="0.01" min="0" />
+  </div>
+  <div>
+    <label for="dataProximoPagamento">Data do Próximo Pagamento</label><br />
+    <input type="date" id="dataProximoPagamento" />
+  </div>
+  <div class="buttons">
+    <button id="btnAdicionarViagem" onclick="salvarViagem()">Adicionar Viagem</button>
+    <button id="btnCancelarViagem" onclick="cancelarEdicaoViagem()">Cancelar</button>
+  </div>
+</div>
+
+<div id="verViagensDiv" role="main" aria-label="Lista de Viagens" class="container" style="display:none;">
+  <h2>Viagens Cadastradas</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Nº Viagem</th><th>Cliente</th><th>Partida</th><th>Regresso</th><th>PVP Final</th><th>Comissão</th><th>Valor Pago</th><th>Valor Em Falta</th><th>Próx. Pagamento</th><th>Ações</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaViagensBody"></tbody>
+  </table>
+  <button onclick="voltarMenu()">Voltar ao Menu</button>
+</div>
+
+<div id="reforcoPagamentoDiv" role="main" aria-label="Reforço de Pagamento" class="container" style="display:none;">
+  <h2>Reforço de Pagamento</h2>
+  <div>
+    <label for="clienteViagem">Selecione a Viagem</label><br />
+    <select id="clienteViagem"></select>
+  </div>
+  <div>
+    <label for="pvpFinalReforco">Valor Total (PVP Final)</label><br />
+    <input type="number" id="pvpFinalReforco" readonly />
+  </div>
+  <div>
+    <label for="valorPagoReforco">Valor Pago</label><br />
+    <input type="number" id="valorPagoReforco" placeholder="Valor Pago Agora" step="0.01" min="0" />
+  </div>
+  <div>
+    <label for="valorEmFaltaReforco">Valor em Falta</label><br />
+    <input type="number" id="valorEmFaltaReforco" readonly />
+  </div>
+  <div>
+    <label for="dataProximoPagamentoReforco">Data do Próximo Pagamento</label><br />
+    <input type="date" id="dataProximoPagamentoReforco" />
+  </div>
+  <div class="buttons">
+    <button id="btnSalvarReforco" onclick="salvarReforcoPagamento()">Salvar Reforço</button>
+    <button onclick="voltarMenu()">Cancelar</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore-compat.js"></script>
+
+<script>
+// COPIE E COLE A SUA CONFIGURAÇÃO AQUI
+const firebaseConfig = {
+  apiKey: "AIzaSyDBh0a9a-Vzno2YuL51Fr5f6E4p7p9s9s",
+  authDomain: "fantastictravel-68fc7.firebaseapp.com",
+  projectId: "fantastictravel-68fc7",
+  storageBucket: "fantastictravel-68fc7.appspot.com",
+  messagingSenderId: "673551524373",
+  appId: "1:673551524373:web:a5df8f199cfa66ef00241c",
+  measurementId: "G-0DJMWY1D7S"
+};
+
+// Inicialize o Firebase
+firebase.initializeApp(firebaseConfig);
+
+// Referência para o Firestore
+const db = firebase.firestore();
+
+// As listas de clientes e viagens agora serão preenchidas pela base de dados
+let usuarios = JSON.parse(localStorage.getItem('usuariosApp') || '[]');
+let clientes = []; // Vazio, será preenchido do Firestore
+let viagens = []; // Vazio, será preenchido do Firestore
+let userLogado = null;
+let editandoIdCliente = null;
+let editandoIdViagem = null;
+
+function showRegisterForm() {
+  document.getElementById('registerForm').style.display = 'block';
+  document.getElementById('loginForm').style.display = 'none';
+}
+function hideRegisterForm() {
+  document.getElementById('registerForm').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+}
+function criarConta() {
+  const user = document.getElementById('registerUsuario').value.trim().toLowerCase();
+  const pass = document.getElementById('registerSenha').value;
+  if (!user || !pass) {
+    alert('Por favor, preencha todos os campos para criar a conta.');
+    return;
+  }
+  const jaExiste = usuarios.some(u => u.user === user);
+  if (jaExiste) {
+    alert('Este nome de utilizador já existe. Por favor, escolha outro.');
+    return;
+  }
+  usuarios.push({ user, pass });
+  localStorage.setItem('usuariosApp', JSON.stringify(usuarios));
+  alert('Conta criada com sucesso! Pode iniciar sessão.');
+  hideRegisterForm();
+  document.getElementById('registerUsuario').value = '';
+  document.getElementById('registerSenha').value = '';
+}
+function showModule(id) {
+  ['loginDiv','menuDiv','registroClientesDiv','verClientesDiv','registroViagensDiv','verViagensDiv','reforcoPagamentoDiv'].forEach(tela => {
+    const el = document.getElementById(tela);
+    if (el) {
+      el.style.display = (tela === id) ? (tela === 'loginDiv' ? 'flex' : 'block') : 'none';
+    }
+  });
+  if (id === 'registroClientesDiv') {
+    atualizarNumeroCliente();
+    if (editandoIdCliente === null) limparCamposCliente();
+    atualizarBotaoCliente();
+  }
+  if (id === 'verClientesDiv') carregarClientesTabela();
+  if (id === 'registroViagensDiv') {
+    atualizarNumeroViagem();
+    if (editandoIdViagem === null) limparCamposViagem();
+    atualizarBotaoViagem();
+  }
+  if (id === 'verViagensDiv') carregarViagensTabela();
+  if (id === 'reforcoPagamentoDiv') carregarReforcoPagamento();
+}
+
+function login() {
+  const user = document.getElementById('loginUsuario').value.trim().toLowerCase();
+  const pass = document.getElementById('loginSenha').value;
+  if (!user || !pass) {
+    alert('Preencha login e senha');
+    return;
+  }
+  const encontrado = usuarios.find(u => u.user === user && u.pass === pass);
+  if (!encontrado) {
+    alert('Usuário ou senha inválidos');
+    return;
+  }
+  userLogado = encontrado;
+  document.body.style.backgroundColor = '#ffffff';
+  showModule('menuDiv');
+}
+function logout() {
+  userLogado = null;
+  document.body.style.backgroundColor = '#0c7cd5';
+  showModule('loginDiv');
+  hideRegisterForm();
+}
+function atualizarNumeroCliente() {
+  const numInput = document.getElementById('numeroCliente');
+  let proximo = 1;
+  if (clientes.length > 0) {
+    proximo = clientes.length + 1;
+  }
+  numInput.value = proximo;
+}
+function limparCamposCliente() {
+  ['nome','dataNascimento','telefone','email','nif','morada','codigoPostal','localidade','numeroCC','numeroPassaporte','nacionalidade'].forEach(id => document.getElementById(id).value = '');
+  editandoIdCliente = null;
+}
+function atualizarBotaoCliente() {
+  const btn = document.getElementById('btnAdicionarCliente');
+  btn.textContent = editandoIdCliente === null ? 'Adicionar Cliente' : 'Salvar Alterações';
+}
+function salvarCliente() {
+  const nome = document.getElementById('nome').value.trim();
+  const dataNascimento = document.getElementById('dataNascimento').value;
+  const telefone = document.getElementById('telefone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const nif = document.getElementById('nif').value.trim();
+  const morada = document.getElementById('morada').value.trim();
+  const codigoPostal = document.getElementById('codigoPostal').value.trim();
+  const localidade = document.getElementById('localidade').value.trim();
+  const numeroCC = document.getElementById('numeroCC').value.trim();
+  const numeroPassaporte = document.getElementById('numeroPassaporte').value.trim();
+  const nacionalidade = document.getElementById('nacionalidade').value.trim();
+  if (!nome || !dataNascimento || !telefone) {
+    alert('Preencha os campos obrigatórios: Nome, Data de Nascimento e Telefone.');
+    return;
+  }
+
+  const clienteData = {
+    nome: nome,
+    dataNascimento: dataNascimento,
+    telefone: telefone,
+    email: email,
+    nif: nif,
+    morada: morada,
+    codigoPostal: codigoPostal,
+    localidade: localidade,
+    numeroCC: numeroCC,
+    numeroPassaporte: numeroPassaporte,
+    nacionalidade: nacionalidade,
+    criadoPor: userLogado.user,
+    dataCriacao: new Date()
+  };
+
+  if (editandoIdCliente === null) {
+    db.collection("clientes").add(clienteData)
+      .then((docRef) => {
+        alert("Cliente registrado com sucesso! ID: " + docRef.id);
+        limparCamposCliente();
+        showModule('verClientesDiv');
+      })
+      .catch((error) => {
+        console.error("Erro ao adicionar documento: ", error);
+        alert("Ocorreu um erro ao salvar o cliente.");
+      });
+  } else {
+    db.collection("clientes").doc(editandoIdCliente).update(clienteData)
+      .then(() => {
+        alert("Cliente atualizado com sucesso!");
+        limparCamposCliente();
+        editandoIdCliente = null;
+        showModule('verClientesDiv');
+      })
+      .catch((error) => {
+        console.error("Erro ao atualizar documento: ", error);
+        alert("Ocorreu um erro ao atualizar o cliente.");
+      });
+  }
+}
+function editarCliente(id) {
+  editandoIdCliente = id;
+  db.collection("clientes").doc(id).get().then((doc) => {
+    if (doc.exists) {
+      const cliente = doc.data();
+      document.getElementById('nome').value = cliente.nome;
+      document.getElementById('dataNascimento').value = cliente.dataNascimento;
+      document.getElementById('telefone').value = cliente.telefone;
+      document.getElementById('email').value = cliente.email;
+      document.getElementById('nif').value = cliente.nif;
+      document.getElementById('morada').value = cliente.morada;
+      document.getElementById('codigoPostal').value = cliente.codigoPostal;
+      document.getElementById('localidade').value = cliente.localidade;
+      document.getElementById('numeroCC').value = cliente.numeroCC;
+      document.getElementById('numeroPassaporte').value = cliente.numeroPassaporte;
+      document.getElementById('nacionalidade').value = cliente.nacionalidade;
+      atualizarBotaoCliente();
+      showModule('registroClientesDiv');
+    } else {
+      alert("Cliente não encontrado!");
+    }
+  }).catch((error) => {
+    console.error("Erro ao buscar cliente: ", error);
+  });
+}
+function apagarCliente(id) {
+  if (confirm('Tem certeza de que deseja apagar este cliente?')) {
+    db.collection("clientes").doc(id).delete().then(() => {
+      alert("Cliente apagado com sucesso!");
+      carregarClientesTabela(); // Recarrega a tabela após a exclusão
+    }).catch((error) => {
+      console.error("Erro ao remover documento: ", error);
+      alert("Ocorreu um erro ao apagar o cliente.");
+    });
+  }
+}
+function carregarClientesTabela() {
+  const tbody = document.getElementById('tabelaClientesBody');
+  tbody.innerHTML = '<tr><td colspan="7">A carregar clientes...</td></tr>';
+  
+  db.collection("clientes").orderBy("nome").get().then((querySnapshot) => {
+    tbody.innerHTML = ''; // Limpa a mensagem de carregamento
+    clientes = []; // Limpa o array local
+    if (querySnapshot.empty) {
+      tbody.innerHTML = '<tr><td colspan="7">Nenhum cliente cadastrado.</td></tr>';
+      return;
+    }
+    querySnapshot.forEach((doc) => {
+      const c = doc.data();
+      clientes.push(c);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${doc.id.substring(0, 6)}...</td>
+        <td class="nomeCliente">${c.nome}</td>
+        <td class="dataNascimento">${c.dataNascimento}</td>
+        <td>${c.telefone}</td>
+        <td>${c.email}</td>
+        <td>${c.nif}</td>
+        <td class="acaoBotoes">
+          <div style="display:flex; gap:8px;">
+            <button onclick="editarCliente('${doc.id}')" class="editar">Editar</button>
+            <button onclick="apagarCliente('${doc.id}')" class="apagar">Apagar</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }).catch((error) => {
+    console.error("Erro ao buscar clientes: ", error);
+    tbody.innerHTML = '<tr><td colspan="7">Ocorreu um erro ao carregar os clientes.</td></tr>';
+  });
+}
+
+function atualizarNumeroViagem() {
+  const numInput = document.getElementById('numeroViagem');
+  let proximo = 1;
+  if (viagens.length > 0) {
+    proximo = viagens.length + 1;
+  }
+  numInput.value = proximo;
+}
+function limparCamposViagem() {
+  ['nomeCliente', 'emailCliente', 'dataPartida', 'dataRegresso', 'operador', 'localizador', 'pvpNet', 'pvpSugerido', 'pvpFinal', 'valorComissao', 'valorEntrada', 'dataProximoPagamento'].forEach(id => document.getElementById(id).value = '');
+  editandoIdViagem = null;
+}
+function atualizarBotaoViagem() {
+  const btn = document.getElementById('btnAdicionarViagem');
+  btn.textContent = editandoIdViagem === null ? 'Adicionar Viagem' : 'Salvar Alterações';
+}
+
+function salvarViagem() {
+  const nomeCliente = document.getElementById('nomeCliente').value.trim();
+  const emailCliente = document.getElementById('emailCliente').value.trim();
+  const dataPartida = document.getElementById('dataPartida').value;
+  const dataRegresso = document.getElementById('dataRegresso').value;
+  const operador = document.getElementById('operador').value.trim();
+  const localizador = document.getElementById('localizador').value.trim();
+  const pvpNet = parseFloat(document.getElementById('pvpNet').value) || 0;
+  const pvpSugerido = parseFloat(document.getElementById('pvpSugerido').value) || 0;
+  const pvpFinal = parseFloat(document.getElementById('pvpFinal').value) || 0;
+  const valorComissao = parseFloat(document.getElementById('valorComissao').value) || 0;
+  const valorEntrada = parseFloat(document.getElementById('valorEntrada').value) || 0;
+  const dataProximoPagamento = document.getElementById('dataProximoPagamento').value;
+  if (!nomeCliente || !emailCliente || !dataPartida || !dataRegresso) {
+    alert('Preencha os campos obrigatórios: Nome, Email, Data de Partida e Data de Regresso.');
+    return;
+  }
+  if (dataRegresso < dataPartida) {
+    alert('Data de regresso deve ser igual ou posterior à data de partida.');
+    return;
+  }
+  
+  const valorJaPago = valorEntrada;
+  const valorEmFalta = pvpFinal - valorEntrada;
+
+  const viagemData = {
+    nomeCliente, 
+    emailCliente, 
+    dataPartida, 
+    dataRegresso, 
+    operador, 
+    localizador, 
+    pvpNet, 
+    pvpSugerido, 
+    pvpFinal, 
+    valorComissao, 
+    valorEntrada, 
+    valorJaPago, 
+    valorEmFalta, 
+    dataProximoPagamento,
+    criadoPor: userLogado.user,
+    dataCriacao: new Date()
+  };
+
+  if (editandoIdViagem === null) {
+    db.collection("viagens").add(viagemData)
+      .then((docRef) => {
+        alert("Viagem registrada com sucesso! ID: " + docRef.id);
+        limparCamposViagem();
+        showModule('verViagensDiv');
+      })
+      .catch((error) => {
+        console.error("Erro ao adicionar documento: ", error);
+        alert("Ocorreu um erro ao salvar a viagem.");
+      });
+  } else {
+    db.collection("viagens").doc(editandoIdViagem).update(viagemData)
+      .then(() => {
+        alert("Viagem atualizada com sucesso!");
+        limparCamposViagem();
+        editandoIdViagem = null;
+        showModule('verViagensDiv');
+      })
+      .catch((error) => {
+        console.error("Erro ao atualizar documento: ", error);
+        alert("Ocorreu um erro ao atualizar a viagem.");
+      });
+  }
+}
+function editarViagem(id) {
+  editandoIdViagem = id;
+  db.collection("viagens").doc(id).get().then((doc) => {
+    if (doc.exists) {
+      const viagem = doc.data();
+      document.getElementById('nomeCliente').value = viagem.nomeCliente;
+      document.getElementById('emailCliente').value = viagem.emailCliente;
+      document.getElementById('dataPartida').value = viagem.dataPartida;
+      document.getElementById('dataRegresso').value = viagem.dataRegresso;
+      document.getElementById('operador').value = viagem.operador;
+      document.getElementById('localizador').value = viagem.localizador;
+      document.getElementById('pvpNet').value = viagem.pvpNet;
+      document.getElementById('pvpSugerido').value = viagem.pvpSugerido;
+      document.getElementById('pvpFinal').value = viagem.pvpFinal;
+      document.getElementById('valorComissao').value = viagem.valorComissao;
+      document.getElementById('valorEntrada').value = viagem.valorEntrada;
+      document.getElementById('dataProximoPagamento').value = viagem.dataProximoPagamento;
+      atualizarBotaoViagem();
+      showModule('registroViagensDiv');
+    } else {
+      alert("Viagem não encontrada!");
+    }
+  }).catch((error) => {
+    console.error("Erro ao buscar viagem: ", error);
+  });
+}
+function apagarViagem(id) {
+  if (confirm('Tem certeza de que deseja apagar esta viagem?')) {
+    db.collection("viagens").doc(id).delete().then(() => {
+      alert("Viagem apagada com sucesso!");
+      carregarViagensTabela(); // Recarrega a tabela após a exclusão
+    }).catch((error) => {
+      console.error("Erro ao remover documento: ", error);
+      alert("Ocorreu um erro ao apagar a viagem.");
+    });
+  }
+}
+
+function carregarViagensTabela() {
+  const tbody = document.getElementById('tabelaViagensBody');
+  tbody.innerHTML = '<tr><td colspan="10">A carregar viagens...</td></tr>';
+  
+  db.collection("viagens").orderBy("dataPartida", "desc").get().then((querySnapshot) => {
+    tbody.innerHTML = ''; // Limpa a mensagem de carregamento
+    viagens = []; // Limpa o array local
+    if (querySnapshot.empty) {
+      tbody.innerHTML = '<tr><td colspan="10">Nenhuma viagem cadastrada.</td></tr>';
+      return;
+    }
+    querySnapshot.forEach((doc) => {
+      const v = doc.data();
+      viagens.push(v);
+      const valorJaPago = v.valorJaPago !== undefined ? v.valorJaPago.toFixed(2) : '0.00';
+      const valorEmFalta = v.valorEmFalta !== undefined ? v.valorEmFalta.toFixed(2) : '0.00';
+      const dataPagamento = (v.valorEmFalta !== undefined && v.valorEmFalta <= 0) ? 'Viagem Paga' : v.dataProximoPagamento;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${doc.id.substring(0, 6)}...</td>
+        <td>${v.nomeCliente}</td>
+        <td>${v.dataPartida}</td>
+        <td>${v.dataRegresso}</td>
+        <td>${v.pvpFinal.toFixed(2)}</td>
+        <td>${v.valorComissao.toFixed(2)}</td>
+        <td>${valorJaPago}</td>
+        <td>${valorEmFalta}</td>
+        <td>${dataPagamento}</td>
+        <td class="acaoBotoes">
+          <div style="display:flex; gap:8px; padding:6px 10px;">
+            <button onclick="editarViagem('${doc.id}')" class="editar">Editar</button>
+            <button onclick="apagarViagem('${doc.id}')" class="apagar">Apagar</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }).catch((error) => {
+    console.error("Erro ao buscar viagens: ", error);
+    tbody.innerHTML = '<tr><td colspan="10">Ocorreu um erro ao carregar as viagens.</td></tr>';
+  });
+}
+
+// Funções para a página de reforço de pagamento
+function carregarReforcoPagamento() {
+  const select = document.getElementById('clienteViagem');
+  select.innerHTML = '';
+
+  db.collection("viagens").get().then((querySnapshot) => {
+    if (querySnapshot.empty) {
+      const option = document.createElement('option');
+      option.textContent = "Nenhuma viagem disponível";
+      select.appendChild(option);
+      return;
+    }
+    querySnapshot.forEach((doc) => {
+      const v = doc.data();
+      const option = document.createElement('option');
+      option.value = doc.id;
+      option.textContent = `${v.nomeCliente} - Viagem ID ${doc.id.substring(0, 6)}...`;
+      select.appendChild(option);
+    });
+    
+    select.addEventListener('change', () => {
+      const selectedId = select.value;
+      if (selectedId) {
+        db.collection("viagens").doc(selectedId).get().then((doc) => {
+          if (doc.exists) {
+            const viagemSelecionada = doc.data();
+            document.getElementById('pvpFinalReforco').value = viagemSelecionada.pvpFinal.toFixed(2);
+            document.getElementById('valorEmFaltaReforco').value = viagemSelecionada.valorEmFalta.toFixed(2);
+          }
+        });
+      }
+    });
+
+    select.dispatchEvent(new Event('change'));
+  }).catch((error) => {
+    console.error("Erro ao carregar viagens para reforço: ", error);
+  });
+}
+
+function salvarReforcoPagamento() {
+  const select = document.getElementById('clienteViagem');
+  const selectedId = select.value;
+  if (!selectedId) {
+    alert("Por favor, selecione uma viagem.");
+    return;
+  }
+  const valorPago = parseFloat(document.getElementById('valorPagoReforco').value);
+  const dataProximo = document.getElementById('dataProximoPagamentoReforco').value;
+  
+  if (isNaN(valorPago) || valorPago <= 0) {
+    alert("Por favor, insira um valor pago válido.");
+    return;
+  }
+
+  db.collection("viagens").doc(selectedId).get().then((doc) => {
+    if (doc.exists) {
+      let viagem = doc.data();
+      
+      const novoValorPago = (viagem.valorJaPago || 0) + valorPago;
+      const novoValorEmFalta = viagem.pvpFinal - novoValorPago;
+
+      db.collection("viagens").doc(selectedId).update({
+        valorJaPago: novoValorPago,
+        valorEmFalta: novoValorEmFalta,
+        dataProximoPagamento: dataProximo
+      }).then(() => {
+        alert("Reforço de pagamento salvo com sucesso!");
+        document.getElementById('valorPagoReforco').value = ''; // Limpar o campo
+        showModule('verViagensDiv');
+      }).catch((error) => {
+        console.error("Erro ao atualizar reforço: ", error);
+        alert("Ocorreu um erro ao salvar o reforço de pagamento.");
+      });
+    }
+  });
+}
+
+function cancelarEdicao() {
+  limparCamposCliente();
+  editandoIdCliente = null;
+  atualizarBotaoCliente();
+  showModule('menuDiv');
+}
+function cancelarEdicaoViagem(){
+  limparCamposViagem();
+  editandoIdViagem = null;
+  atualizarBotaoViagem();
+  showModule('menuDiv');
+}
+function voltarMenu() {
+  limparCamposCliente();
+  limparCamposViagem();
+  editandoIdCliente = null;
+  editandoIdViagem = null;
+  atualizarBotaoCliente();
+  atualizarBotaoViagem();
+  showModule('menuDiv');
+}
+function procurarCliente() {
+  const nomeBusca = document.getElementById('buscarClienteNome').value.trim().toLowerCase();
+  const resultadoDiv = document.getElementById('resultadoBusca');
+  resultadoDiv.innerHTML = '';
+  if (!nomeBusca) {
+    resultadoDiv.innerHTML = '<p style="color:red;">Digite um nome para buscar.</p>';
+    return;
+  }
+  db.collection("clientes").where("nome", ">=", nomeBusca).where("nome", "<=", nomeBusca + '\uf8ff').get().then((querySnapshot) => {
+    if (querySnapshot.empty) {
+      resultadoDiv.innerHTML = `<p>Nenhum cliente encontrado com o nome "${nomeBusca}".</p>`;
+      return;
+    }
+    querySnapshot.forEach(doc => {
+      const cliente = doc.data();
+      const ficha = document.createElement('div');
+      ficha.classList.add('fichaCliente');
+      ficha.innerHTML = `<h4>${cliente.nome} (ID ${doc.id.substring(0, 6)}...)</h4><p><strong>Email:</strong> ${cliente.email}</p><p><strong>Telefone:</strong> ${cliente.telefone}</p><p><strong>Data Nascimento:</strong> ${cliente.dataNascimento}</p><p><strong>NIF:</strong> ${cliente.nif}</p><p><strong>Morada:</strong> ${cliente.morada}</p><p><strong>Código Postal:</strong> ${cliente.codigoPostal}</p><p><strong>Localidade:</strong> ${cliente.localidade}</p><p><strong>Número Cartão Cidadão:</strong> ${cliente.numeroCC}</p><p><strong>Número Passaporte:</strong> ${cliente.numeroPassaporte}</p><p><strong>Nacionalidade:</strong> ${cliente.nacionalidade}</p>`;
+      resultadoDiv.appendChild(ficha);
+    });
+  }).catch((error) => {
+    console.error("Erro ao buscar cliente: ", error);
+    resultadoDiv.innerHTML = `<p style="color:red;">Ocorreu um erro ao buscar o cliente.</p>`;
+  });
+}
+// Função para calcular a comissão conforme regra pedida
+function calcularComissao() {
+  const pvpNet = parseFloat(document.getElementById('pvpNet').value) || 0;
+  const pvpSugerido = parseFloat(document.getElementById('pvpSugerido').value) || 0;
+  const pvpFinal = parseFloat(document.getElementById('pvpFinal').value) || 0;
+  const comissaoTotal = pvpSugerido - pvpNet;
+  const comissaoAgencia = comissaoTotal * 0.20;
+  const extra = pvpFinal - pvpSugerido;
+  const comissaoAgente = (comissaoTotal * 0.80) + extra;
+  document.getElementById('valorComissao').value = comissaoAgente.toFixed(2);
+}
+// Nova função para procurar viagens
+function procurarViagem() {
+  const busca = document.getElementById('buscarViagemNome').value.trim().toLowerCase();
+  const resultadoDiv = document.getElementById('resultadoBuscaViagens');
+  resultadoDiv.innerHTML = '';
+  if (!busca) {
+    resultadoDiv.innerHTML = '<p style="color:red;">Digite o nome do cliente ou o número da viagem para buscar.</p>';
+    return;
+  }
+  const viagensEncontradas = [];
+  db.collection("viagens").where("nomeCliente", ">=", busca).where("nomeCliente", "<=", busca + '\uf8ff').get().then(snapshot => {
+      snapshot.forEach(doc => viagensEncontradas.push({...doc.data(), id: doc.id}));
+      return db.collection("viagens").get();
+  }).then(snapshot => {
+      snapshot.forEach(doc => {
+          if(doc.id === busca) {
+              const existe = viagensEncontradas.find(v => v.id === doc.id);
+              if(!existe) {
+                  viagensEncontradas.push({...doc.data(), id: doc.id});
+              }
+          }
+      });
+      if (viagensEncontradas.length === 0) {
+        resultadoDiv.innerHTML = `<p>Nenhuma viagem encontrada com os dados "${busca}".</p>`;
+        return;
+      }
+      viagensEncontradas.forEach(viagem => {
+        const ficha = document.createElement('div');
+        ficha.classList.add('fichaViagem');
+        ficha.innerHTML = `
+          <h4>Viagem ID ${viagem.id.substring(0, 6)}...</h4>
+          <p><strong>Cliente:</strong> ${viagem.nomeCliente}</p>
+          <p><strong>Email:</strong> ${viagem.emailCliente}</p>
+          <p><strong>Partida:</strong> ${viagem.dataPartida}</p>
+          <p><strong>Regresso:</strong> ${viagem.dataRegresso}</p>
+          <p><strong>Operador:</strong> ${viagem.operador}</p>
+          <p><strong>Localizador:</strong> ${viagem.localizador}</p>
+          <p><strong>PVP Net:</strong> ${viagem.pvpNet}</p>
+          <p><strong>PVP Sugerido:</strong> ${viagem.pvpSugerido}</p>
+          <p><strong>PVP Final:</strong> ${viagem.pvpFinal}</p>
+          <p><strong>Valor Comissão:</strong> ${viagem.valorComissao}</p>
+          <p><strong>Valor de Entrada:</strong> ${viagem.valorEntrada}</p>
+          <p><strong>Valor Pago:</strong> ${viagem.valorJaPago}</p>
+          <p><strong>Valor em Falta:</strong> ${viagem.valorEmFalta}</p>
+          <p><strong>Data Próx. Pagamento:</strong> ${viagem.dataProximoPagamento}</p>
+        `;
+        resultadoDiv.appendChild(ficha);
+      });
+  }).catch((error) => {
+    console.error("Erro ao buscar viagem: ", error);
+    resultadoDiv.innerHTML = `<p style="color:red;">Ocorreu um erro ao buscar a viagem.</p>`;
+  });
+}
+document.getElementById('pvpNet').addEventListener('input', calcularComissao);
+document.getElementById('pvpSugerido').addEventListener('input', calcularComissao);
+document.getElementById('pvpFinal').addEventListener('input', calcularComissao);
+showModule('loginDiv');
+</script>
+</body>
+</html>
